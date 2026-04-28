@@ -1,0 +1,1361 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --font-main:'DM Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --c-ink:#1a1a1a;--c-paper:#fafaf8;--c-mid:#6b6b6b;
+  --c-border:rgba(0,0,0,0.1);
+  --c-teal:#0d9488;--c-teal-light:#e6faf8;
+  --c-amber:#d97706;--c-amber-light:#fef3c7;
+  --c-red:#dc2626;--c-red-light:#fee2e2;
+  --c-blue:#1d4ed8;--c-blue-light:#eff6ff;
+  --c-green:#16a34a;--c-green-light:#dcfce7;
+  --c-purple:#7c3aed;--c-purple-light:#f5f3ff;
+  --c-surface:#ffffff;--c-bg:#f4f4f1;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --c-ink:#e8e8e4;--c-paper:#1a1a18;--c-mid:#8a8a85;
+    --c-border:rgba(255,255,255,0.1);
+    --c-surface:#242420;--c-bg:#1a1a18;
+    --c-teal-light:rgba(13,148,136,0.15);
+    --c-amber-light:rgba(217,119,6,0.15);
+    --c-red-light:rgba(220,38,38,0.15);
+    --c-blue-light:rgba(29,78,216,0.15);
+    --c-green-light:rgba(22,163,74,0.15);
+    --c-purple-light:rgba(124,58,237,0.15);
+  }
+}
+body,html{font-family:var(--font-main);background:var(--c-bg);color:var(--c-ink)}
+.app{max-width:900px;margin:0 auto;padding:12px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:12px;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--c-teal);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px;fill:white}
+.logo-text{font-size:15px;font-weight:600;color:var(--c-ink)}
+.logo-sub{font-size:11px;color:var(--c-mid);font-family:var(--font-mono)}
+.header-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c-mid);font-family:var(--font-mono)}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--c-green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.nav{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.nav-btn{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;border:0.5px solid var(--c-border);background:var(--c-surface);color:var(--c-mid);cursor:pointer;white-space:nowrap;transition:all .15s}
+.nav-btn.active{background:var(--c-teal);color:white;border-color:var(--c-teal)}
+.nav-btn:hover:not(.active){background:var(--c-bg);color:var(--c-ink)}
+.view{display:none}.view.active{display:block}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.stat-card{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:10px;padding:14px 16px}
+.stat-label{font-size:11px;color:var(--c-mid);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:600;line-height:1;margin-bottom:4px}
+.stat-delta{font-size:11px;color:var(--c-mid)}
+.stat-delta.up{color:var(--c-green)}
+.stat-delta.down{color:var(--c-red)}
+.card{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:10px;padding:16px;margin-bottom:10px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--c-ink);display:flex;align-items:center;justify-content:space-between}
+.card-title span{font-size:11px;font-family:var(--font-mono);color:var(--c-mid);font-weight:400}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;padding:6px 10px;color:var(--c-mid);font-weight:500;border-bottom:0.5px solid var(--c-border);font-size:11px;font-family:var(--font-mono);text-transform:uppercase}
+td{padding:8px 10px;border-bottom:0.5px solid var(--c-border);color:var(--c-ink)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--c-bg)}
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:500;font-family:var(--font-mono)}
+.badge-green{background:var(--c-green-light);color:var(--c-green)}
+.badge-amber{background:var(--c-amber-light);color:var(--c-amber)}
+.badge-red{background:var(--c-red-light);color:var(--c-red)}
+.badge-blue{background:var(--c-blue-light);color:var(--c-blue)}
+.badge-teal{background:var(--c-teal-light);color:var(--c-teal)}
+.badge-purple{background:var(--c-purple-light);color:var(--c-purple)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.two-col{grid-template-columns:1fr}}
+.alert-row{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;margin-bottom:8px;font-size:13px}
+.alert-row.warn{background:var(--c-amber-light)}
+.alert-row.danger{background:var(--c-red-light)}
+.alert-row.info{background:var(--c-blue-light)}
+.alert-row.ok{background:var(--c-green-light)}
+.alert-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.alert-body{flex:1}
+.alert-title{font-weight:500;color:var(--c-ink);margin-bottom:2px}
+.alert-sub{font-size:11px;color:var(--c-mid)}
+.nano-tag{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:10px;padding:14px;margin-bottom:8px}
+.nano-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nano-id{font-family:var(--font-mono);font-size:12px;color:var(--c-teal);font-weight:500}
+.nano-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.nano-meta{font-size:11px;color:var(--c-mid)}
+.nano-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.qr-btn{padding:5px 10px;font-size:11px;border-radius:6px;background:var(--c-teal);color:white;border:none;cursor:pointer;font-family:var(--font-main);font-weight:500;transition:opacity .15s}
+.qr-btn:hover{opacity:0.85}
+.create-btn{padding:5px 10px;font-size:11px;border-radius:6px;background:transparent;color:var(--c-teal);border:0.5px solid var(--c-teal);cursor:pointer;font-family:var(--font-main);font-weight:500;transition:all .15s}
+.create-btn:hover{background:var(--c-teal-light)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--c-surface);border-radius:14px;width:360px;max-width:95vw;padding:20px;position:relative}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;font-size:18px;cursor:pointer;color:var(--c-mid);line-height:1}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--c-mid);margin-bottom:16px;font-family:var(--font-mono)}
+.qr-canvas-wrap{display:flex;justify-content:center;margin:12px 0}
+.qr-canvas{border:0.5px solid var(--c-border);border-radius:8px;padding:12px;background:white}
+.detail-table{width:100%;font-size:12px;margin-top:10px}
+.detail-table td{padding:5px 0;border-bottom:0.5px solid var(--c-border);vertical-align:top}
+.detail-table td:first-child{color:var(--c-mid);width:42%;font-family:var(--font-mono);font-size:11px}
+.detail-table tr:last-child td{border-bottom:none}
+.form-row{margin-bottom:10px}
+.form-label{font-size:11px;color:var(--c-mid);font-family:var(--font-mono);margin-bottom:4px;display:block}
+.form-input{width:100%;padding:7px 10px;border:0.5px solid var(--c-border);border-radius:7px;font-size:13px;background:var(--c-bg);color:var(--c-ink);font-family:var(--font-main);outline:none}
+.form-input:focus{border-color:var(--c-teal)}
+.form-select{width:100%;padding:7px 10px;border:0.5px solid var(--c-border);border-radius:7px;font-size:13px;background:var(--c-bg);color:var(--c-ink);font-family:var(--font-main);outline:none}
+.submit-btn{width:100%;padding:9px;border-radius:8px;background:var(--c-teal);color:white;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font-main);margin-top:6px}
+.submit-btn:hover{opacity:0.9}
+.ai-insight{background:var(--c-purple-light);border:0.5px solid rgba(124,58,237,0.2);border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;font-size:13px}
+.ai-icon{font-size:16px;flex-shrink:0}
+.ai-text{color:var(--c-ink)}
+.ai-text strong{color:var(--c-purple)}
+.timeline{padding:0 4px}
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:7px;top:16px;bottom:0;width:1px;background:var(--c-border)}
+.tl-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:2px;border:2px solid var(--c-surface)}
+.tl-dot.green{background:var(--c-green)}
+.tl-dot.amber{background:var(--c-amber)}
+.tl-dot.blue{background:var(--c-blue)}
+.tl-dot.red{background:var(--c-red)}
+.tl-dot.teal{background:var(--c-teal)}
+.tl-content{flex:1}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:2px}
+.tl-sub{font-size:11px;color:var(--c-mid)}
+.progress-bar{height:6px;background:var(--c-bg);border-radius:3px;margin-top:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:var(--c-teal)}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:3px 8px;border-radius:5px;font-size:11px;background:var(--c-bg);color:var(--c-mid);border:0.5px solid var(--c-border)}
+.search-bar{display:flex;gap:8px;margin-bottom:12px}
+.search-input{flex:1;padding:8px 12px;border:0.5px solid var(--c-border);border-radius:8px;font-size:13px;background:var(--c-surface);color:var(--c-ink);font-family:var(--font-main);outline:none}
+.search-input:focus{border-color:var(--c-teal)}
+.filter-sel{padding:8px 10px;border:0.5px solid var(--c-border);border-radius:8px;font-size:12px;background:var(--c-surface);color:var(--c-ink);font-family:var(--font-mono);outline:none}
+.weather-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-bottom:12px}
+.weather-main{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.weather-temp{font-size:32px;font-weight:600;line-height:1}
+.weather-meta{font-size:12px;color:var(--c-mid);margin-top:6px}
+.weather-risk{display:grid;gap:8px}
+.weather-risk-item{padding:10px 12px;border-radius:8px;background:var(--c-bg);border:0.5px solid var(--c-border)}
+.weather-risk-label{font-size:11px;color:var(--c-mid);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.weather-risk-value{font-size:13px;font-weight:500}
+.weather-note{font-size:12px;color:var(--c-mid);margin-top:10px}
+@media(max-width:700px){.weather-grid{grid-template-columns:1fr}}
+.opt-layout{display:grid;grid-template-columns:320px 1fr;gap:12px;align-items:start}
+.opt-panel{background:var(--c-surface);border:0.5px solid var(--c-border);border-radius:18px;padding:22px}
+.opt-main{display:grid;gap:12px}
+.opt-bottom{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.opt-title{font-size:18px;font-weight:600;line-height:1.2;margin-bottom:18px}
+.opt-subtitle{font-size:11px;color:var(--c-mid);font-family:var(--font-mono);margin-bottom:16px}
+.opt-stack{display:grid;gap:18px}
+.opt-btn,.opt-btn-primary{width:100%;padding:14px 16px;border-radius:16px;border:0.5px solid var(--c-border);background:var(--c-surface);color:var(--c-ink);font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.opt-btn-primary{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:none}
+.opt-actions{display:grid;gap:12px}
+.action-progress{display:none}
+.action-progress.active{display:block}
+.action-progress-label{font-size:11px;color:var(--c-mid);font-family:var(--font-mono);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+.action-progress-bar{height:10px;border-radius:999px;background:var(--c-bg);overflow:hidden;border:0.5px solid var(--c-border)}
+.action-progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--c-teal),#22c55e);transition:width .12s linear}
+.action-progress-text{font-size:12px;color:var(--c-mid);margin-top:6px}
+.opt-control label{display:block;font-size:11px;color:var(--c-mid);font-family:var(--font-mono);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.opt-control input[type="range"]{width:100%}
+.opt-value{font-size:13px;font-weight:500;margin-top:8px}
+.opt-select{width:100%;padding:10px 12px;border:0.5px solid var(--c-border);border-radius:12px;font-size:14px;background:var(--c-surface);color:var(--c-ink)}
+.map-card{height:520px;border-radius:18px;overflow:hidden;position:relative;background:#eef4e8}
+.map-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(0.95) contrast(1.02)}
+.map-card::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,255,255,0.08),rgba(255,255,255,0.08))}
+.route-line{position:absolute;left:20%;top:44%;width:48%;height:20%;border-bottom:4px dashed #2563eb;border-radius:0 0 60px 60px;transform:rotate(8deg)}
+.route-alt{position:absolute;border-bottom:3px dashed rgba(107,114,128,0.7);border-radius:0 0 60px 60px}
+.route-alt.one{left:12%;top:30%;width:58%;height:33%;transform:rotate(19deg)}
+.route-alt.two{left:22%;top:50%;width:56%;height:18%;transform:rotate(-18deg)}
+.route-active{border-bottom-color:#ef4444!important}
+.map-point{position:absolute;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,0.7)}
+.map-point.red{background:#ef4444;left:14%;top:40%;width:22px;height:22px}
+.map-point.green{background:#16a34a}
+.map-point.green.a{left:14%;top:30%}
+.map-point.green.b{left:74%;top:20%}
+.map-point.green.c{left:73%;top:57%;width:22px;height:22px}
+.map-point.amber{background:#f59e0b}
+.map-label{position:absolute;font-size:15px;font-weight:600;line-height:1.1;color:#1f2937;text-shadow:0 1px 0 rgba(255,255,255,0.85)}
+.map-label.current{left:14%;top:48%}
+.map-label.dest{left:57%;top:70%}
+.route-tag{position:absolute;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(255,255,255,0.92);color:#1f2937;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+.route-tag.primary{left:34%;top:55%;border:1px solid rgba(37,99,235,0.25)}
+.route-tag.alt-a{left:26%;top:24%;border:1px solid rgba(107,114,128,0.2)}
+.route-tag.alt-b{left:60%;top:46%;border:1px solid rgba(107,114,128,0.2)}
+.route-tag.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.opt-caption{font-size:12px;color:var(--c-mid);margin-top:14px}
+.route-list{display:grid;gap:8px;margin-top:12px}
+.route-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:0.5px solid var(--c-border);border-radius:12px;background:var(--c-bg);font-size:12px}
+.route-item strong{display:block;font-size:13px;margin-bottom:2px}
+.route-swatch{width:26px;height:0;border-top:3px dashed #2563eb;flex-shrink:0}
+.route-swatch.alt{border-top-color:#6b7280}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.metric-box{padding:18px;border-radius:18px;background:#def7f3}
+.metric-num{font-size:34px;line-height:1;font-weight:600}
+.metric-label{font-size:13px;color:var(--c-mid);margin-top:6px}
+.counter-box{background:#fdecec;border-radius:18px;padding:16px 18px;font-size:16px;line-height:1.35;margin-bottom:26px}
+.util-title{font-size:16px;font-weight:600;margin-bottom:14px}
+.util-row{display:grid;grid-template-columns:80px 1fr 46px;gap:10px;align-items:center;margin-bottom:12px}
+.util-bar{height:14px;border-radius:999px;background:#edf1f7;overflow:hidden}
+.util-fill{height:100%;border-radius:999px;background:#e5e7eb}
+.timeline-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:140px;color:#cbd5e1;font-family:var(--font-mono);font-size:12px}
+@media(max-width:1100px){.opt-layout{grid-template-columns:1fr}.opt-bottom{grid-template-columns:1fr}.timeline-steps{margin-top:40px}.map-card{height:460px}}
+@media(max-width:760px){.opt-layout{grid-template-columns:1fr}.metric-grid{grid-template-columns:1fr}}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+
+<h2 class="sr-only">Smart Supply Chain AI — Dashboard, Inventory, Shipments, NanoTags, QR Codes, and AI Analytics</h2>
+
+<div class="app">
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+    <div>
+      <div class="logo-text">SmartChain AI</div>
+      <div class="logo-sub">supply intelligence platform</div>
+    </div>
+  </div>
+  <div class="header-status"><div class="dot-live"></div>Live — April 27, 2026</div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchView('dashboard')">Dashboard</button>
+  <button class="nav-btn" onclick="switchView('inventory')">Inventory</button>
+  <button class="nav-btn" onclick="switchView('shipments')">Shipments</button>
+  <button class="nav-btn" onclick="switchView('nanotag')">NanoTags</button>
+  <button class="nav-btn" onclick="switchView('optimization')">Optimization</button>
+  <button class="nav-btn" onclick="switchView('analytics')">AI Analytics</button>
+  <button class="nav-btn" onclick="switchView('alerts')">Alerts</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="view-dashboard" class="view active">
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-label">Active SKUs</div><div class="stat-val" style="color:var(--c-teal)">2,847</div><div class="stat-delta up">+12 this week</div></div>
+    <div class="stat-card"><div class="stat-label">In Transit</div><div class="stat-val" style="color:var(--c-blue)">384</div><div class="stat-delta">shipments live</div></div>
+    <div class="stat-card"><div class="stat-label">On-Time Rate</div><div class="stat-val" style="color:var(--c-green)">96.4%</div><div class="stat-delta up">+0.8% vs last month</div></div>
+    <div class="stat-card"><div class="stat-label">Alerts</div><div class="stat-val" style="color:var(--c-red)">7</div><div class="stat-delta down">3 critical</div></div>
+    <div class="stat-card"><div class="stat-label">NanoTags</div><div class="stat-val" style="color:var(--c-purple)">1,204</div><div class="stat-delta up">+48 registered</div></div>
+    <div class="stat-card"><div class="stat-label">AI Savings</div><div class="stat-val" style="color:var(--c-amber)">₹4.2M</div><div class="stat-delta up">this quarter</div></div>
+  </div>
+
+  <div class="ai-insight">
+    <div class="ai-icon">🤖</div>
+    <div class="ai-text"><strong>AI Insight:</strong> Demand spike predicted for SKU-NAG-0442 (Electronic Components) in 72 hrs based on seasonal patterns. Recommend pre-positioning 200 units at Nagpur warehouse.</div>
+  </div>
+  <div class="ai-insight">
+    <div class="ai-icon">⚡</div>
+    <div class="ai-text"><strong>Route Optimization:</strong> Rerouting SHP-0291 via NH-6 saves 4.2 hrs. Road closure detected on original path near Wardha. Auto-correction applied.</div>
+  </div>
+
+  <div class="weather-grid">
+    <div class="card">
+      <div class="card-title">Live Weather Signal <span>Open-Meteo · Nagpur</span></div>
+      <div class="weather-main">
+        <div>
+          <div class="weather-temp" id="weatherTemp">--°C</div>
+          <div style="font-size:15px;font-weight:600;margin-top:6px" id="weatherSummary">Loading weather...</div>
+          <div class="weather-meta" id="weatherMeta">Fetching current conditions for route planning</div>
+        </div>
+        <div style="text-align:right">
+          <div class="badge badge-blue" id="weatherBadge">Syncing</div>
+        </div>
+      </div>
+      <div class="weather-note" id="weatherNote">Weather data helps flag delay risk for time-sensitive shipments.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weather Risk Snapshot <span>shipment impact</span></div>
+      <div class="weather-risk">
+        <div class="weather-risk-item">
+          <div class="weather-risk-label">Wind</div>
+          <div class="weather-risk-value" id="weatherWind">-- km/h</div>
+        </div>
+        <div class="weather-risk-item">
+          <div class="weather-risk-label">Rain Chance</div>
+          <div class="weather-risk-value" id="weatherRain">--%</div>
+        </div>
+        <div class="weather-risk-item">
+          <div class="weather-risk-label">Route Risk</div>
+          <div class="weather-risk-value" id="weatherRisk">Calculating...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Shipment Status <span>live feed</span></div>
+      <div style="position:relative;height:180px"><canvas id="statusChart" role="img" aria-label="Shipment status donut chart: In Transit 42%, Delivered 38%, Processing 12%, Delayed 8%">In Transit 42%, Delivered 38%, Processing 12%, Delayed 8%</canvas></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:11px;color:var(--c-mid)">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#0d9488;display:inline-block"></span>In Transit 42%</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#16a34a;display:inline-block"></span>Delivered 38%</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#1d4ed8;display:inline-block"></span>Processing 12%</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:9px;height:9px;border-radius:2px;background:#d97706;display:inline-block"></span>Delayed 8%</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Weekly Throughput <span>units/day</span></div>
+      <div style="position:relative;height:180px"><canvas id="throughputChart" role="img" aria-label="Bar chart of weekly throughput Monday through Sunday">Weekly units processed Mon-Sun</canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Recent Activity</div>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-dot teal"></div><div class="tl-content"><div class="tl-title">NanoTag NT-1204 registered — Batch: Pharma-Q2</div><div class="tl-sub">2 min ago · Warehouse 3, Nagpur</div></div></div>
+      <div class="tl-item"><div class="tl-dot green"></div><div class="tl-content"><div class="tl-title">SHP-0384 delivered to Mumbai Distribution Center</div><div class="tl-sub">18 min ago · 98 units · On time</div></div></div>
+      <div class="tl-item"><div class="tl-dot amber"></div><div class="tl-content"><div class="tl-title">Low stock alert: SKU-ELC-0221 (Resistors 10kΩ)</div><div class="tl-sub">34 min ago · 42 units remaining · Reorder threshold: 100</div></div></div>
+      <div class="tl-item"><div class="tl-dot blue"></div><div class="tl-content"><div class="tl-title">PO-2892 approved — Auto-replenishment triggered</div><div class="tl-sub">1 hr ago · 500 units · Supplier: Tata Components</div></div></div>
+      <div class="tl-item"><div class="tl-dot red"></div><div class="tl-content"><div class="tl-title">Temperature excursion detected — NT-0892 (Cold Chain)</div><div class="tl-sub">2 hr ago · +4°C above threshold · Investigating</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INVENTORY -->
+<div id="view-inventory" class="view">
+  <div class="search-bar">
+    <input class="search-input" placeholder="Search SKU, product name, category..." id="invSearch" oninput="filterInventory()">
+    <select class="filter-sel" id="invFilter" onchange="filterInventory()">
+      <option value="">All Categories</option>
+      <option>Electronics</option>
+      <option>Pharma</option>
+      <option>FMCG</option>
+      <option>Industrial</option>
+      <option>Textiles</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-title">Inventory Register <span id="invCount">12 items</span></div>
+    <div class="table-wrap">
+      <table id="invTable">
+        <thead><tr><th>SKU</th><th>Product</th><th>Category</th><th>Stock</th><th>Location</th><th>Status</th><th>NanoTag</th></tr></thead>
+        <tbody id="invBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SHIPMENTS -->
+<div id="view-shipments" class="view">
+  <div class="search-bar">
+    <input class="search-input" placeholder="Search shipment ID, destination, carrier..." id="shpSearch" oninput="filterShipments()">
+    <select class="filter-sel" id="shpFilter" onchange="filterShipments()">
+      <option value="">All Status</option>
+      <option>In Transit</option>
+      <option>Delivered</option>
+      <option>Processing</option>
+      <option>Delayed</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-title">Shipment Tracker <span id="shpCount">10 records</span></div>
+    <div class="table-wrap">
+      <table id="shpTable">
+        <thead><tr><th>ID</th><th>Origin → Dest</th><th>Carrier</th><th>Units</th><th>ETA</th><th>Status</th><th>NanoTag</th><th>QR</th></tr></thead>
+        <tbody id="shpBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- NANOTAG -->
+<div id="view-nanotag" class="view">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div>
+      <div style="font-size:15px;font-weight:600">NanoTag Registry</div>
+      <div style="font-size:11px;color:var(--c-mid);font-family:var(--font-mono)">IoT micro-tags for real-time asset tracking</div>
+    </div>
+    <button class="qr-btn" onclick="openCreateTag()">+ Register NanoTag</button>
+  </div>
+
+  <div class="two-col" style="margin-bottom:12px">
+    <div class="stat-card"><div class="stat-label">Total Tags</div><div class="stat-val" style="color:var(--c-teal)">1,204</div><div class="stat-delta">across 8 warehouses</div></div>
+    <div class="stat-card"><div class="stat-label">Active Tags</div><div class="stat-val" style="color:var(--c-green)">1,187</div><div class="stat-delta up">98.6% uptime</div></div>
+    <div class="stat-card"><div class="stat-label">Alerts</div><div class="stat-val" style="color:var(--c-red)">17</div><div class="stat-delta down">5 temp excursions</div></div>
+    <div class="stat-card"><div class="stat-label">Last Sync</div><div class="stat-val" style="font-size:18px;color:var(--c-blue)">2m ago</div><div class="stat-delta">real-time MQTT</div></div>
+  </div>
+
+  <div id="nanoTagList"></div>
+</div>
+
+<!-- OPTIMIZATION -->
+<div id="view-optimization" class="view">
+  <div class="opt-layout">
+    <div class="opt-panel">
+      <div class="opt-stack">
+        <button class="opt-btn">Back to Input Form</button>
+
+        <div class="opt-control">
+          <label for="fleetSize">Fleet Size</label>
+          <input id="fleetSize" type="range" min="2" max="40" value="10" oninput="updateOptimization()">
+          <div class="opt-value"><span id="fleetValue">10</span> trucks</div>
+        </div>
+
+        <div class="opt-control">
+          <label for="vehicleCapacity">Vehicle Capacity</label>
+          <input id="vehicleCapacity" type="range" min="100" max="1000" step="50" value="500" oninput="updateOptimization()">
+          <div class="opt-value"><span id="capacityValue">500</span> units</div>
+        </div>
+
+        <div class="opt-control">
+          <label for="disruptionType">Simulate Disruption</label>
+          <select id="disruptionType" class="opt-select" onchange="updateOptimization()">
+            <option value="none">None</option>
+            <option value="weather">Weather Delay</option>
+            <option value="traffic">Traffic Congestion</option>
+            <option value="fuel">Fuel Price Spike</option>
+            <option value="breakdown">Vehicle Breakdown</option>
+          </select>
+        </div>
+
+        <div class="opt-actions">
+          <button class="opt-btn" onclick="startOptimizationAction('optimize', this)">Run Optimization</button>
+          <button class="opt-btn" onclick="startOptimizationAction('reroute', this)">Rerouting</button>
+          <button class="opt-btn-primary" onclick="startOptimizationAction('qr', this)">Show QR Code</button>
+        </div>
+
+        <div class="action-progress" id="actionProgress">
+          <div class="action-progress-label" id="actionProgressLabel">Processing</div>
+          <div class="action-progress-bar">
+            <div class="action-progress-fill" id="actionProgressFill"></div>
+          </div>
+          <div class="action-progress-text" id="actionProgressText">0% complete</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="opt-main">
+      <div class="opt-panel">
+        <div class="opt-title">Spatial &amp; Topological Layer</div>
+        <div class="map-card">
+          <img
+            id="mapImage"
+            class="map-img"
+            alt="Map showing current location, destination, and route options"
+            src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 1100'><rect width='900' height='1100' fill='%23eef4e8'/><rect x='0' y='0' width='900' height='1100' fill='%23f8faf7'/><path d='M0 180 L900 970' stroke='%23f3d7a0' stroke-width='22' opacity='0.55'/><path d='M180 0 L180 1100' stroke='%23f1c96f' stroke-width='8' opacity='0.7'/><path d='M0 500 L900 500' stroke='%2394aee6' stroke-width='10' opacity='0.35'/><path d='M110 1100 L900 360' stroke='%23b8e1c0' stroke-width='12' opacity='0.45'/><ellipse cx='170' cy='320' rx='170' ry='170' fill='%23c8f7d5' opacity='0.85'/><ellipse cx='670' cy='260' rx='95' ry='95' fill='%23c8f7d5' opacity='0.75'/><ellipse cx='610' cy='840' rx='165' ry='145' fill='%23bfd8f8' opacity='0.95'/><path d='M190 610 C270 730 470 740 600 660' stroke='%232563eb' stroke-width='10' stroke-dasharray='18 10' fill='none'/><circle cx='145' cy='460' r='30' fill='%23ef4444' stroke='white' stroke-width='10'/><circle cx='135' cy='340' r='24' fill='%2316a34a' stroke='white' stroke-width='10'/><circle cx='690' cy='235' r='24' fill='%2316a34a' stroke='white' stroke-width='10'/><circle cx='692' cy='640' r='30' fill='%2316a34a' stroke='white' stroke-width='10'/></svg>"
+          >
+          <div class="route-line" id="routePrimary"></div>
+          <div class="route-alt one" id="routeAltA"></div>
+          <div class="route-alt two" id="routeAltB"></div>
+          <div class="map-point red" id="mapPointCurrent"></div>
+          <div class="map-point green a" id="mapPointA"></div>
+          <div class="map-point green b" id="mapPointB"></div>
+          <div class="map-point green c" id="mapPointDest"></div>
+          <div class="map-label current" id="mapCurrentLabel">Current<br>Location</div>
+          <div class="map-label dest" id="mapDestLabel">Destination</div>
+          <div class="route-tag primary" id="tagPrimary">Primary route</div>
+          <div class="route-tag alt-a" id="tagAltA">Alt route A</div>
+          <div class="route-tag alt-b" id="tagAltB">Alt route B</div>
+        </div>
+        <div class="opt-caption"><strong>Dynamic Risk Heatmap</strong></div>
+        <div class="route-list">
+          <div class="route-item">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="route-swatch"></span>
+              <div><strong id="routeNamePrimary">Primary Route</strong><span id="routePathPrimary">Nagpur Hub -> Wardha -> Mumbai DC</span></div>
+            </div>
+            <span id="routeDistancePrimary">294 km</span>
+          </div>
+          <div class="route-item">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="route-swatch alt"></span>
+              <div><strong id="routeNameAltA">Alternate Route A</strong><span id="routePathAltA">Nagpur Hub -> Amravati bypass -> Mumbai DC</span></div>
+            </div>
+            <span id="routeDistanceAltA">318 km</span>
+          </div>
+          <div class="route-item">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="route-swatch alt"></span>
+              <div><strong id="routeNameAltB">Alternate Route B</strong><span id="routePathAltB">Nagpur Hub -> Hinganghat corridor -> Mumbai DC</span></div>
+            </div>
+            <span id="routeDistanceAltB">307 km</span>
+          </div>
+        </div>
+      </div>
+      <div class="opt-bottom">
+        <div class="opt-panel">
+          <div class="opt-title">Quantitative Optimization Layer</div>
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-num" id="metricDistance">294 km</div>
+              <div class="metric-label">Total Distance</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-num" id="metricTime">6h 12m</div>
+              <div class="metric-label">Total Time</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-num" id="metricResilience">72%</div>
+              <div class="metric-label">Resilience Score</div>
+            </div>
+          </div>
+
+          <div class="counter-box">
+            <strong>Counterfactual Narrative:</strong>
+            <span id="counterNarrative">No disruptions detected. Operations running at baseline efficiency.</span>
+          </div>
+
+          <div class="util-title">Truck Utilization Snapshot</div>
+          <div id="utilizationRows"></div>
+        </div>
+
+        <div class="opt-panel">
+          <div class="opt-title">Cognitive &amp; Reasoning Layer</div>
+          <div class="counter-box" style="background:var(--c-surface);border:0.5px solid var(--c-border);min-height:260px" id="agentReasoning">
+            Live routing is stable. No agent interventions yet.
+          </div>
+          <div class="util-title" style="display:flex;justify-content:space-between">
+            <span>Confidence Timeline</span>
+            <span id="confidenceValue" style="color:#cbd5e1">90%</span>
+          </div>
+          <div class="timeline-steps">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div id="view-analytics" class="view">
+  <div class="ai-insight">
+    <div class="ai-icon">🧠</div>
+    <div class="ai-text"><strong>Predictive Engine Active:</strong> LSTM model trained on 18 months of supply data. Accuracy: 94.2%. Next retraining scheduled in 6 days.</div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Demand Forecast <span>next 7 days</span></div>
+      <div style="position:relative;height:200px"><canvas id="forecastChart" role="img" aria-label="Demand forecast line chart for next 7 days">Demand forecast data</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Supplier Reliability <span>Q2 2026</span></div>
+      <div style="position:relative;height:200px"><canvas id="supplierChart" role="img" aria-label="Supplier reliability bar chart">Supplier reliability scores</canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Inventory Health Score <span>by category</span></div>
+    <div id="healthBars"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">AI Recommendations</div>
+    <div id="aiRecommendations"></div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div id="view-alerts" class="view">
+  <div class="stats-grid" style="margin-bottom:12px">
+    <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-val" style="color:var(--c-red)">3</div></div>
+    <div class="stat-card"><div class="stat-label">Warning</div><div class="stat-val" style="color:var(--c-amber)">4</div></div>
+    <div class="stat-card"><div class="stat-label">Info</div><div class="stat-val" style="color:var(--c-blue)">12</div></div>
+    <div class="stat-card"><div class="stat-label">Resolved Today</div><div class="stat-val" style="color:var(--c-green)">8</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active Alerts</div>
+    <div id="alertsList"></div>
+  </div>
+</div>
+</div>
+
+<!-- QR MODAL -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modalTitle">NanoTag Details</div>
+    <div class="modal-sub" id="modalId">NT-0000</div>
+    <div class="qr-canvas-wrap"><div id="qrBox" class="qr-canvas" style="width:200px;height:200px"></div></div>
+    <div style="text-align:center;font-size:11px;color:var(--c-mid);margin-bottom:8px;font-family:var(--font-mono)">Scan QR to view live tracking</div>
+    <table class="detail-table" id="modalDetails"></table>
+    <button class="submit-btn" style="margin-top:12px" onclick="downloadQR()">Download QR Code</button>
+  </div>
+</div>
+
+<!-- CREATE TAG MODAL -->
+<div class="modal-bg" id="createModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeCreateModal()">✕</button>
+    <div class="modal-title">Register New NanoTag</div>
+    <div class="modal-sub" style="margin-bottom:14px">IoT asset tag registration</div>
+    <div class="form-row"><label class="form-label">Tag ID (auto-generated)</label><input class="form-input" id="newTagId" readonly style="font-family:var(--font-mono);color:var(--c-teal)"></div>
+    <div class="form-row"><label class="form-label">Product / Asset Name</label><input class="form-input" id="newTagName" placeholder="e.g. Insulin Batch A2-Q2"></div>
+    <div class="form-row"><label class="form-label">Category</label><select class="form-select" id="newTagCat"><option>Pharma</option><option>Electronics</option><option>FMCG</option><option>Industrial</option><option>Textiles</option><option>Cold Chain</option></select></div>
+    <div class="form-row"><label class="form-label">Warehouse / Location</label><input class="form-input" id="newTagLoc" placeholder="e.g. WH-3, Nagpur"></div>
+    <div class="form-row"><label class="form-label">Batch / Lot Number</label><input class="form-input" id="newTagBatch" placeholder="e.g. LOT-2026-Q2-441"></div>
+    <div class="form-row"><label class="form-label">Sensor Type</label><select class="form-select" id="newTagSensor"><option>Temperature + Humidity</option><option>GPS + Motion</option><option>Temperature only</option><option>Humidity only</option><option>GPS only</option><option>All Sensors</option></select></div>
+    <button class="submit-btn" onclick="registerTag()">Register & Generate QR</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const inventory = [
+  {sku:'SKU-ELC-0221',name:'Resistors 10kΩ',cat:'Electronics',stock:42,max:500,loc:'WH-1 Nagpur',status:'Low Stock',tag:'NT-0110'},
+  {sku:'SKU-ELC-0442',name:'Capacitors 100µF',cat:'Electronics',stock:380,max:500,loc:'WH-1 Nagpur',status:'In Stock',tag:'NT-0111'},
+  {sku:'SKU-PHA-0031',name:'Paracetamol 500mg',cat:'Pharma',stock:8420,max:10000,loc:'WH-3 Nagpur',status:'In Stock',tag:'NT-0892'},
+  {sku:'SKU-PHA-0089',name:'Insulin Vials',cat:'Pharma',stock:192,max:1000,loc:'Cold WH-2',status:'Low Stock',tag:'NT-0201'},
+  {sku:'SKU-FMG-0012',name:'Biscuit Pack 200g',cat:'FMCG',stock:15200,max:20000,loc:'WH-4 Mumbai',status:'In Stock',tag:'NT-0310'},
+  {sku:'SKU-FMG-0033',name:'Shampoo 200ml',cat:'FMCG',stock:4100,max:5000,loc:'WH-4 Mumbai',status:'In Stock',tag:'NT-0312'},
+  {sku:'SKU-IND-0055',name:'Steel Bolts M8',cat:'Industrial',stock:22000,max:25000,loc:'WH-5 Pune',status:'In Stock',tag:'NT-0401'},
+  {sku:'SKU-IND-0088',name:'Hydraulic Seals',cat:'Industrial',stock:15,max:200,loc:'WH-5 Pune',status:'Critical',tag:'NT-0402'},
+  {sku:'SKU-TEX-0021',name:'Cotton Fabric 40s',cat:'Textiles',stock:820,max:1000,loc:'WH-6 Surat',status:'In Stock',tag:'NT-0501'},
+  {sku:'SKU-TEX-0044',name:'Polyester Blend',cat:'Textiles',stock:0,max:800,loc:'WH-6 Surat',status:'Out of Stock',tag:'—'},
+  {sku:'SKU-ELC-0380',name:'Arduino Nano',cat:'Electronics',stock:234,max:300,loc:'WH-1 Nagpur',status:'In Stock',tag:'NT-1101'},
+  {sku:'SKU-PHA-0120',name:'Vitamin D3 Strips',cat:'Pharma',stock:6200,max:8000,loc:'WH-3 Nagpur',status:'In Stock',tag:'NT-1203'},
+];
+
+const shipments = [
+  {id:'SHP-0384',origin:'Nagpur',dest:'Mumbai DC',carrier:'BlueDart',units:98,eta:'Delivered',status:'Delivered',tag:'NT-0310'},
+  {id:'SHP-0391',origin:'Pune',dest:'Hyderabad',carrier:'DTDC',units:240,eta:'Apr 28',status:'In Transit',tag:'NT-0401'},
+  {id:'SHP-0292',origin:'Mumbai',dest:'Delhi',carrier:'FedEx',units:500,eta:'Apr 29',status:'In Transit',tag:'NT-0111'},
+  {id:'SHP-0291',origin:'Nagpur',dest:'Wardha',carrier:'IndiaMart Logi',units:80,eta:'Apr 28 +delay',status:'Delayed',tag:'NT-0112'},
+  {id:'SHP-0288',origin:'Surat',dest:'Pune',carrier:'Delhivery',units:1200,eta:'Apr 27',status:'Processing',tag:'—'},
+  {id:'SHP-0281',origin:'Delhi',dest:'Kolkata',carrier:'BlueDart',units:340,eta:'Delivered',status:'Delivered',tag:'NT-0501'},
+  {id:'SHP-0279',origin:'Bengaluru',dest:'Chennai',carrier:'Ekart',units:600,eta:'Apr 27',status:'In Transit',tag:'NT-0312'},
+  {id:'SHP-0271',origin:'Mumbai',dest:'Nagpur',carrier:'DTDC',units:192,eta:'Apr 27',status:'In Transit',tag:'NT-0201'},
+  {id:'SHP-0265',origin:'Hyderabad',dest:'Visakhapatnam',carrier:'FedEx',units:90,eta:'Delivered',status:'Delivered',tag:'NT-0402'},
+  {id:'SHP-0260',origin:'Nagpur',dest:'Bhopal',carrier:'Delhivery',units:420,eta:'Apr 29',status:'Processing',tag:'NT-1101'},
+];
+
+const nanoTags = [
+  {id:'NT-0892',name:'Paracetamol Batch Q1-2026',cat:'Pharma',loc:'WH-3 Nagpur',batch:'LOT-2026-Q1-089',temp:'22.4°C',hum:'48%',status:'Warning',sensors:'Temp + Humidity',lat:'21.1458',lng:'79.0882',exp:'2027-01-15',mfg:'Cipla Ltd'},
+  {id:'NT-0201',name:'Insulin Vials — Cold Chain',cat:'Pharma',loc:'Cold WH-2',batch:'LOT-2026-Q2-201',temp:'5.2°C',hum:'62%',status:'Active',sensors:'All Sensors',lat:'21.1500',lng:'79.0900',exp:'2026-12-01',mfg:'Biocon'},
+  {id:'NT-0310',name:'Biscuit Pack Batch-12',cat:'FMCG',loc:'WH-4 Mumbai',batch:'LOT-2026-B12',temp:'26.1°C',hum:'55%',status:'Active',sensors:'Temp + Humidity',lat:'19.0760',lng:'72.8777',exp:'2026-09-30',mfg:'Parle Products'},
+  {id:'NT-0401',name:'Steel Bolts M8 — Box A',cat:'Industrial',loc:'WH-5 Pune',batch:'LOT-IND-0401',temp:'28.0°C',hum:'51%',status:'Active',sensors:'GPS + Motion',lat:'18.5204',lng:'73.8567',exp:'N/A',mfg:'Tata Steels'},
+  {id:'NT-1101',name:'Arduino Nano — Dev Kit',cat:'Electronics',loc:'WH-1 Nagpur',batch:'LOT-ELC-1101',temp:'24.0°C',hum:'45%',status:'Active',sensors:'Temperature only',lat:'21.1458',lng:'79.0882',exp:'N/A',mfg:'Arduino LLC'},
+  {id:'NT-1203',name:'Vitamin D3 Strips',cat:'Pharma',loc:'WH-3 Nagpur',batch:'LOT-2026-Q2-441',temp:'23.8°C',hum:'47%',status:'Active',sensors:'Temp + Humidity',lat:'21.1458',lng:'79.0882',exp:'2027-06-30',mfg:'Sun Pharma'},
+  {id:'NT-1204',name:'Pharma-Q2 New Batch',cat:'Pharma',loc:'WH-3 Nagpur',batch:'LOT-2026-Q2-440',temp:'23.5°C',hum:'46%',status:'Active',sensors:'Temp + Humidity',lat:'21.1458',lng:'79.0882',exp:'2027-03-01',mfg:'Cipla Ltd'},
+];
+
+const alerts = [
+  {type:'danger',icon:'🔴',title:'Temperature excursion — NT-0892 (Paracetamol Batch)',sub:'Temp: 29.1°C (threshold: 25°C) · WH-3 Nagpur · Detected 2 hrs ago',time:'2 hr ago'},
+  {type:'danger',icon:'🔴',title:'Stock critical — SKU-IND-0088 (Hydraulic Seals)',sub:'15 units remaining · Reorder point: 50 · Lead time: 7 days',time:'3 hr ago'},
+  {type:'danger',icon:'🔴',title:'Shipment SHP-0291 significantly delayed',sub:'Route blocked near Wardha · ETA extended by 6 hrs · Customer notified',time:'4 hr ago'},
+  {type:'warn',icon:'🟡',title:'Low stock — SKU-ELC-0221 (Resistors 10kΩ)',sub:'42 units · Reorder threshold: 100 · Auto-PO pending approval',time:'34 min ago'},
+  {type:'warn',icon:'🟡',title:'Carrier SLA breach risk — SHP-0279',sub:'Current ETA 6:00 PM · SLA deadline 5:00 PM · Ekart logistics',time:'1 hr ago'},
+  {type:'warn',icon:'🟡',title:'Supplier delivery delay — Tata Components',sub:'PO-2891 delayed 2 days · 500 units Capacitors affected',time:'6 hr ago'},
+  {type:'warn',icon:'🟡',title:'Humidity high — Cold WH-2',sub:'Humidity: 78% (threshold: 70%) · Cooling unit check required',time:'8 hr ago'},
+  {type:'info',icon:'🔵',title:'Demand forecast: spike expected for SKU-NAG-0442',sub:'AI predicts 340% demand increase in 72hrs based on market signals',time:'10 min ago'},
+  {type:'info',icon:'🔵',title:'New supplier onboarded — Reliance Industries',sub:'3 SKUs mapped · First PO scheduled for May 2',time:'1 hr ago'},
+];
+
+const recs = [
+  {icon:'📦',text:'Reorder SKU-IND-0088 (Hydraulic Seals) immediately — stock at 7.5%, lead time 7 days. Stockout risk in 3 days.',priority:'Critical'},
+  {icon:'🔄',text:'Consolidate SHP-0288 and SHP-0260 for Nagpur route — saves ₹12,400 in logistics and reduces carbon footprint by 18kg CO₂.',priority:'High'},
+  {icon:'📍',text:'Relocate 200 units of SKU-ELC-0442 from WH-1 to WH-7 Bengaluru — demand analysis shows 3× higher velocity in south zone.',priority:'Medium'},
+  {icon:'🌡️',text:'Inspect Cold WH-2 cooling unit — humidity excursion may risk Insulin Vials (NT-0201). Cold chain integrity at risk.',priority:'Critical'},
+  {icon:'⚡',text:'Automate replenishment for 8 FMCG SKUs — rule-based reorder triggers will reduce manual interventions by ~40 hrs/month.',priority:'Low'},
+];
+
+let currentQRData = null;
+let userTags = [...nanoTags];
+const weatherConfig = {name:'Nagpur',lat:21.1458,lng:79.0882,timezone:'auto'};
+const baseOptimization = {distance:294,timeMinutes:372,resilience:72,utilization:{distance:80,time:70,load:60,risk:50}};
+let currentMapScenario='baseline';
+let rerouteClickCount=0;
+let actionProgressTimer=null;
+let qrLibLoadPromise=null;
+
+function weatherCodeToText(code){
+  const map={
+    0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',
+    45:'Fog',48:'Depositing rime fog',51:'Light drizzle',53:'Moderate drizzle',55:'Dense drizzle',
+    61:'Light rain',63:'Moderate rain',65:'Heavy rain',71:'Light snow',73:'Moderate snow',75:'Heavy snow',
+    80:'Rain showers',81:'Moderate showers',82:'Violent showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm'
+  };
+  return map[code]||'Stable conditions';
+}
+
+function getWeatherRiskLabel(wind, rain, code){
+  if(rain >= 60 || wind >= 35 || [82,95,96,99].includes(code)) return 'High disruption risk';
+  if(rain >= 30 || wind >= 20 || [61,63,65,80,81].includes(code)) return 'Moderate caution';
+  return 'Low weather risk';
+}
+
+async function loadWeather(){
+  const params=new URLSearchParams({
+    latitude:weatherConfig.lat,
+    longitude:weatherConfig.lng,
+    current:['temperature_2m','wind_speed_10m','weather_code'].join(','),
+    hourly:'precipitation_probability',
+    forecast_days:'1',
+    timezone:weatherConfig.timezone
+  });
+
+  try{
+    const res=await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`);
+    if(!res.ok) throw new Error('Weather request failed');
+    const data=await res.json();
+    const current=data.current||{};
+    const rainChance=(data.hourly&&Array.isArray(data.hourly.precipitation_probability))
+      ? Math.max(...data.hourly.precipitation_probability.slice(0,6))
+      : 0;
+    const temp=Math.round(current.temperature_2m ?? 0);
+    const wind=Math.round(current.wind_speed_10m ?? 0);
+    const code=current.weather_code ?? -1;
+    const summary=weatherCodeToText(code);
+    const risk=getWeatherRiskLabel(wind, rainChance, code);
+
+    document.getElementById('weatherTemp').textContent=`${temp}°C`;
+    document.getElementById('weatherSummary').textContent=summary;
+    document.getElementById('weatherMeta').textContent=`${weatherConfig.name} · Wind ${wind} km/h · Next 6h rain chance ${rainChance}%`;
+    document.getElementById('weatherWind').textContent=`${wind} km/h`;
+    document.getElementById('weatherRain').textContent=`${rainChance}%`;
+    document.getElementById('weatherRisk').textContent=risk;
+    document.getElementById('weatherNote').textContent =
+      risk === 'High disruption risk'
+        ? 'Consider buffer time for exposed routes and temperature-sensitive shipments.'
+        : risk === 'Moderate caution'
+          ? 'Monitor route timing and carrier ETAs if conditions worsen through the day.'
+          : 'Current conditions are suitable for normal routing operations.';
+    const badge=document.getElementById('weatherBadge');
+    badge.textContent='Live';
+    badge.className='badge badge-green';
+  }catch(err){
+    document.getElementById('weatherSummary').textContent='Weather unavailable';
+    document.getElementById('weatherMeta').textContent='Could not fetch Open-Meteo data right now.';
+    document.getElementById('weatherRisk').textContent='Unavailable';
+    document.getElementById('weatherNote').textContent='The dashboard will continue working without live weather data.';
+    const badge=document.getElementById('weatherBadge');
+    badge.textContent='Offline';
+    badge.className='badge badge-red';
+  }
+}
+
+function renderUtilization(values){
+  const rows=[
+    ['distance',values.distance],
+    ['time',values.time],
+    ['load',values.load],
+    ['risk',values.risk]
+  ];
+  document.getElementById('utilizationRows').innerHTML=rows.map(([label,val])=>`
+    <div class="util-row">
+      <div style="text-transform:lowercase">${label}</div>
+      <div class="util-bar"><div class="util-fill" style="width:${val}%"></div></div>
+      <div>${val}%</div>
+    </div>
+  `).join('');
+}
+
+function buildMapSvg(scenario){
+  const rerouteVariant = scenario.startsWith('reroute') ? Number(scenario.replace('reroute','')) || 1 : 0;
+  const riskFill = scenario==='weather' ? '%23c7d2fe' : scenario==='traffic' ? '%23fee2e2' : scenario==='breakdown' ? '%23fde68a' : '%23c8f7d5';
+  const routeColor = scenario==='weather' ? '%23ef4444' : scenario==='traffic' ? '%23f59e0b' : scenario==='reroute' ? '%2316a34a' : '%232563eb';
+  const blocker = scenario==='breakdown'
+    ? "<circle cx='385' cy='645' r='26' fill='%23f59e0b' stroke='white' stroke-width='10'/>"
+    : scenario==='traffic'
+      ? "<rect x='340' y='595' width='90' height='48' rx='22' fill='%23ef4444' opacity='0.78'/>"
+      : '';
+  const weatherBand = scenario==='weather'
+    ? "<ellipse cx='460' cy='635' rx='185' ry='92' fill='%23bfdbfe' opacity='0.72'/>"
+    : '';
+  const rerouteOverlays = {
+    1: "<path d='M170 525 C255 470 360 435 465 450 C585 468 690 555 760 640' stroke='%2316a34a' stroke-width='12' stroke-dasharray='24 12' fill='none'/><ellipse cx='515' cy='505' rx='150' ry='92' fill='%23dcfce7' opacity='0.88'/><ellipse cx='738' cy='640' rx='78' ry='78' fill='%23bbf7d0' opacity='0.72'/><circle cx='515' cy='505' r='30' fill='%2316a34a' stroke='white' stroke-width='10'/><circle cx='760' cy='640' r='24' fill='%2316a34a' stroke='white' stroke-width='10'/><text x='452' y='437' font-size='28' font-family='Arial' font-weight='700' fill='%23065f46'>New route hub</text><text x='690' y='705' font-size='28' font-family='Arial' font-weight='700' fill='%23065f46'>Optimized lane</text>",
+    2: "<path d='M158 560 C265 525 365 520 448 565 C565 628 660 595 790 470' stroke='%230ea5e9' stroke-width='12' stroke-dasharray='24 12' fill='none'/><ellipse cx='390' cy='575' rx='132' ry='82' fill='%23dbeafe' opacity='0.9'/><ellipse cx='770' cy='470' rx='90' ry='72' fill='%23cffafe' opacity='0.78'/><circle cx='448' cy='565' r='30' fill='%230ea5e9' stroke='white' stroke-width='10'/><circle cx='790' cy='470' r='24' fill='%230ea5e9' stroke='white' stroke-width='10'/><text x='335' y='505' font-size='28' font-family='Arial' font-weight='700' fill='%23075985'>Express switch</text><text x='680' y='430' font-size='28' font-family='Arial' font-weight='700' fill='%23075985'>Fast corridor</text>",
+    3: "<path d='M175 515 C290 410 445 395 565 445 C650 478 735 570 805 705' stroke='%238b5cf6' stroke-width='12' stroke-dasharray='24 12' fill='none'/><ellipse cx='560' cy='448' rx='152' ry='86' fill='%23ede9fe' opacity='0.9'/><ellipse cx='800' cy='705' rx='86' ry='86' fill='%23ddd6fe' opacity='0.74'/><circle cx='565' cy='445' r='30' fill='%238b5cf6' stroke='white' stroke-width='10'/><circle cx='805' cy='705' r='24' fill='%238b5cf6' stroke='white' stroke-width='10'/><text x='470' y='380' font-size='28' font-family='Arial' font-weight='700' fill='%235b21b6'>AI merge node</text><text x='712' y='768' font-size='28' font-family='Arial' font-weight='700' fill='%235b21b6'>Backup lane</text>"
+  };
+  const rerouteOverlay = rerouteVariant ? rerouteOverlays[rerouteVariant] : '';
+  return `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 1100'><rect width='900' height='1100' fill='%23eef4e8'/><rect x='0' y='0' width='900' height='1100' fill='%23f8faf7'/><path d='M0 180 L900 970' stroke='%23f3d7a0' stroke-width='22' opacity='0.55'/><path d='M180 0 L180 1100' stroke='%23f1c96f' stroke-width='8' opacity='0.7'/><path d='M0 500 L900 500' stroke='%2394aee6' stroke-width='10' opacity='0.35'/><path d='M110 1100 L900 360' stroke='%23b8e1c0' stroke-width='12' opacity='0.45'/><ellipse cx='170' cy='320' rx='170' ry='170' fill='${riskFill}' opacity='0.85'/><ellipse cx='670' cy='260' rx='95' ry='95' fill='%23c8f7d5' opacity='0.75'/><ellipse cx='610' cy='840' rx='165' ry='145' fill='%23bfd8f8' opacity='0.95'/>${weatherBand}<path d='M190 610 C270 730 470 740 600 660' stroke='${routeColor}' stroke-width='10' stroke-dasharray='18 10' fill='none'/>${blocker}${rerouteOverlay}<circle cx='145' cy='460' r='30' fill='%23ef4444' stroke='white' stroke-width='10'/><circle cx='135' cy='340' r='24' fill='%2316a34a' stroke='white' stroke-width='10'/><circle cx='690' cy='235' r='24' fill='%2316a34a' stroke='white' stroke-width='10'/><circle cx='692' cy='640' r='30' fill='%2316a34a' stroke='white' stroke-width='10'/></svg>`;
+}
+
+function renderMapScenario(scenario){
+  currentMapScenario=scenario;
+  const normalizedScenario = scenario.startsWith('reroute') ? 'reroute' : scenario;
+  const scenarios={
+    baseline:{
+      active:'primary',
+      current:'Current<br>Location',
+      dest:'Destination',
+      primary:['Primary Route','Nagpur Hub -> Wardha -> Mumbai DC','294 km'],
+      altA:['Alternate Route A','Nagpur Hub -> Amravati bypass -> Mumbai DC','318 km'],
+      altB:['Alternate Route B','Nagpur Hub -> Hinganghat corridor -> Mumbai DC','307 km']
+    },
+    weather:{
+      active:'altA',
+      current:'Weather<br>Watch',
+      dest:'Safe Destination',
+      primary:['Primary Route','Storm-affected corridor via Wardha','294 km'],
+      altA:['Active Weather Route','Nagpur Hub -> Amravati bypass -> Mumbai DC','322 km'],
+      altB:['Reserve Route','Nagpur Hub -> Hinganghat corridor -> Mumbai DC','309 km']
+    },
+    traffic:{
+      active:'altB',
+      current:'Congestion<br>Zone',
+      dest:'Destination',
+      primary:['Primary Route','Urban core corridor via Wardha','294 km'],
+      altA:['Alternate Route A','Nagpur Hub -> Amravati bypass -> Mumbai DC','318 km'],
+      altB:['Active Traffic Route','Nagpur Hub -> Hinganghat corridor -> Mumbai DC','301 km']
+    },
+    breakdown:{
+      active:'altA',
+      current:'Truck Issue<br>Detected',
+      dest:'Priority Drop',
+      primary:['Primary Route','Original route paused for recovery','294 km'],
+      altA:['Recovery Route','Nagpur Hub -> Amravati bypass -> Mumbai DC','326 km'],
+      altB:['Support Route','Nagpur Hub -> Hinganghat corridor -> Mumbai DC','311 km']
+    },
+    reroute:{
+      active:'primary',
+      current:'Rerouted<br>Dispatch',
+      dest:'Optimized Destination',
+      primary:['Optimized Route','Nagpur Hub -> Wardha express link -> Mumbai DC','286 km'],
+      altA:['Alternate Route A','Nagpur Hub -> Amravati bypass -> Mumbai DC','318 km'],
+      altB:['Alternate Route B','Nagpur Hub -> Hinganghat corridor -> Mumbai DC','307 km']
+    }
+  };
+  const state=scenarios[normalizedScenario] || scenarios.baseline;
+  document.getElementById('mapImage').src=buildMapSvg(scenario);
+  document.getElementById('mapCurrentLabel').innerHTML=state.current;
+  document.getElementById('mapDestLabel').textContent=state.dest;
+
+  const tags={primary:'tagPrimary',altA:'tagAltA',altB:'tagAltB'};
+  const routes={primary:'routePrimary',altA:'routeAltA',altB:'routeAltB'};
+  Object.values(tags).forEach(id=>document.getElementById(id).classList.remove('active'));
+  Object.values(routes).forEach(id=>document.getElementById(id).classList.remove('route-active'));
+  document.getElementById(tags[state.active]).classList.add('active');
+  document.getElementById(routes[state.active]).classList.add('route-active');
+
+  [['Primary',state.primary],['AltA',state.altA],['AltB',state.altB]].forEach(([suffix,data])=>{
+    document.getElementById(`routeName${suffix}`).textContent=data[0];
+    document.getElementById(`routePath${suffix}`).textContent=data[1];
+    document.getElementById(`routeDistance${suffix}`).textContent=data[2];
+  });
+}
+
+function formatMinutes(total){
+  const h=Math.floor(total/60);
+  const m=total%60;
+  return `${h}h ${m}m`;
+}
+
+function setActionButtonsDisabled(disabled){
+  document.querySelectorAll('#view-optimization .opt-btn, #view-optimization .opt-btn-primary').forEach(btn=>{
+    btn.disabled=disabled;
+    btn.style.opacity=disabled ? '0.7' : '';
+    btn.style.cursor=disabled ? 'not-allowed' : 'pointer';
+  });
+}
+
+function startOptimizationAction(type){
+  const progressBox=document.getElementById('actionProgress');
+  const progressFill=document.getElementById('actionProgressFill');
+  const progressLabel=document.getElementById('actionProgressLabel');
+  const progressText=document.getElementById('actionProgressText');
+  const labels={
+    optimize:'Running optimization',
+    reroute:'Applying reroute',
+    qr:'Generating QR code'
+  };
+
+  if(actionProgressTimer) clearInterval(actionProgressTimer);
+  setActionButtonsDisabled(true);
+  progressBox.classList.add('active');
+  progressLabel.textContent=labels[type] || 'Processing';
+  progressFill.style.width='0%';
+  progressText.textContent='0% complete';
+
+  let progress=0;
+  const startedAt=Date.now();
+  actionProgressTimer=setInterval(()=>{
+    const elapsed=Date.now()-startedAt;
+    progress=Math.min(100,Math.round((elapsed/2000)*100));
+    progressFill.style.width=`${progress}%`;
+    progressText.textContent=`${progress}% complete`;
+
+    if(progress>=100){
+      clearInterval(actionProgressTimer);
+      actionProgressTimer=null;
+
+      if(type==='optimize') updateOptimization();
+      if(type==='reroute') applyRerouting();
+      if(type==='qr') openQR('NT-1204','tag');
+
+      progressText.textContent='Complete';
+      setTimeout(()=>{
+        progressBox.classList.remove('active');
+        progressFill.style.width='0%';
+        progressText.textContent='0% complete';
+        setActionButtonsDisabled(false);
+      },250);
+    }
+  },100);
+}
+
+function updateOptimization(){
+  const fleet=Number(document.getElementById('fleetSize').value);
+  const capacity=Number(document.getElementById('vehicleCapacity').value);
+  const disruption=document.getElementById('disruptionType').value;
+  document.getElementById('fleetValue').textContent=fleet;
+  document.getElementById('capacityValue').textContent=capacity;
+
+  const capacityFactor=(capacity-500)/50;
+  const fleetFactor=(fleet-10)*4;
+  let distance=baseOptimization.distance-Math.round((fleet-10)*1.8);
+  let time=baseOptimization.timeMinutes-Math.round(fleetFactor+capacityFactor);
+  let resilience=baseOptimization.resilience+Math.round((fleet-10)*0.9+(capacity-500)/40);
+  const utilization={...baseOptimization.utilization};
+  let narrative='No disruptions detected. Operations running at baseline efficiency.';
+  let reasoning='Live routing is stable. No agent interventions yet.';
+  let confidence=90;
+
+  if(disruption==='weather'){
+    distance+=18; time+=52; resilience-=12; utilization.risk=76; utilization.time=82;
+    narrative='Weather cells detected along the active corridor. Extra route padding has been inserted to protect delivery reliability.';
+    reasoning='Agent suggests shifting cold-chain loads to lower-risk lanes and holding 1 reserve truck for exception handling.';
+    confidence=78;
+    renderMapScenario('weather');
+  }else if(disruption==='traffic'){
+    distance+=9; time+=41; resilience-=8; utilization.risk=64; utilization.time=79;
+    narrative='Congestion near urban nodes is increasing travel time. Recommended staggered dispatch to reduce queue buildup.';
+    reasoning='Agent recommends rerouting two trucks via outer ring roads and resequencing delivery drops.';
+    confidence=82;
+    renderMapScenario('traffic');
+  }else if(disruption==='fuel'){
+    distance+=4; time+=12; resilience-=5; utilization.load=66; utilization.risk=58;
+    narrative='Fuel cost volatility detected. Optimization favors higher-capacity allocation and fewer partial-load trips.';
+    reasoning='Agent is consolidating loads to preserve margin while maintaining SLA compliance.';
+    confidence=85;
+    renderMapScenario('baseline');
+  }else if(disruption==='breakdown'){
+    distance+=22; time+=67; resilience-=16; utilization.risk=81; utilization.load=72;
+    narrative='A vehicle breakdown scenario has been simulated. Remaining fleet absorbs demand with slight route stretching.';
+    reasoning='Agent advises activating the standby truck pool and reassigning the highest-priority shipment cluster first.';
+    confidence=74;
+    renderMapScenario('breakdown');
+  }else{
+    utilization.risk=50;
+    renderMapScenario('baseline');
+  }
+
+  resilience=Math.max(32,Math.min(98,resilience));
+  utilization.distance=Math.max(54,Math.min(92,baseOptimization.utilization.distance+Math.round((fleet-10)*1.3)));
+  utilization.time=Math.max(48,Math.min(92,utilization.time));
+  utilization.load=Math.max(45,Math.min(94,baseOptimization.utilization.load+Math.round((capacity-500)/20)));
+  utilization.risk=Math.max(28,Math.min(92,utilization.risk));
+
+  document.getElementById('metricDistance').textContent=`${distance} km`;
+  document.getElementById('metricTime').textContent=formatMinutes(Math.max(180,time));
+  document.getElementById('metricResilience').textContent=`${resilience}%`;
+  document.getElementById('counterNarrative').textContent=narrative;
+  document.getElementById('agentReasoning').textContent=reasoning;
+  document.getElementById('confidenceValue').textContent=`${confidence}%`;
+  renderUtilization(utilization);
+}
+
+function triggerAgentAnalysis(){
+  const disruption=document.getElementById('disruptionType').value;
+  const summaries={
+    none:'Agent analysis complete: network stable, spare capacity available, and no urgent interventions required.',
+    weather:'Agent analysis complete: high weather exposure on 2 lanes. Buffer inventory and alternate dispatch windows recommended.',
+    traffic:'Agent analysis complete: congestion hotspots identified. Route batching and dispatch staggering should recover ETA drift.',
+    fuel:'Agent analysis complete: cost pressure rising. Consolidated loads offer the best resilience-to-margin balance.',
+    breakdown:'Agent analysis complete: one truck failure scenario handled. Reallocation plan protects critical deliveries with moderate delay.'
+  };
+  document.getElementById('agentReasoning').textContent=summaries[disruption];
+  renderMapScenario(disruption==='none' || disruption==='fuel' ? 'baseline' : disruption);
+}
+
+function applyRerouting(){
+  const disruption=document.getElementById('disruptionType').value;
+  rerouteClickCount = (rerouteClickCount % 3) + 1;
+  const msg=disruption==='none'
+    ? 'Rerouting checked: the current route is already optimal.'
+    : 'Rerouting applied: metrics refreshed using the safer alternate path.';
+  document.getElementById('counterNarrative').textContent=msg;
+  renderMapScenario(`reroute${rerouteClickCount}`);
+  document.getElementById('agentReasoning').textContent=disruption==='none'
+    ? 'Reroute engine verified the active lane and kept the baseline route.'
+    : 'Reroute engine selected the lowest-risk corridor and updated the active map path.';
+  document.getElementById('mapCurrentLabel').innerHTML='Rerouted<br>Start';
+  document.getElementById('mapDestLabel').textContent='Optimized Destination';
+}
+
+function switchView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  event.target.classList.add('active');
+  if(v==='inventory')renderInventory(inventory);
+  if(v==='shipments')renderShipments(shipments);
+  if(v==='nanotag')renderNanoTags();
+  if(v==='optimization')updateOptimization();
+  if(v==='analytics')initAnalytics();
+  if(v==='alerts')renderAlerts();
+}
+
+function statusBadge(s){
+  const m={
+    'In Stock':'badge-green','Low Stock':'badge-amber','Critical':'badge-red','Out of Stock':'badge-red',
+    'In Transit':'badge-teal','Delivered':'badge-green','Processing':'badge-blue','Delayed':'badge-red',
+    'Active':'badge-green','Warning':'badge-amber','Inactive':'badge-red'
+  };
+  return `<span class="badge ${m[s]||'badge-blue'}">${s}</span>`;
+}
+
+function renderInventory(data){
+  const body=document.getElementById('invBody');
+  document.getElementById('invCount').textContent=data.length+' items';
+  body.innerHTML=data.map(i=>{
+    const pct=Math.round(i.stock/i.max*100);
+    return `<tr>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--c-teal)">${i.sku}</td>
+      <td style="font-weight:500">${i.name}</td>
+      <td><span class="chip">${i.cat}</span></td>
+      <td><div style="font-weight:500;font-size:13px">${i.stock.toLocaleString()}</div>
+          <div class="progress-bar" style="width:80px;margin-top:4px"><div class="progress-fill" style="width:${pct}%;background:${pct<20?'var(--c-red)':pct<40?'var(--c-amber)':'var(--c-teal)'}"></div></div></td>
+      <td style="font-size:12px">${i.loc}</td>
+      <td>${statusBadge(i.status)}</td>
+      <td>${i.tag!=='—'?`<button class="qr-btn" onclick="openQR('${i.tag}','inv')">QR</button>`:'<span style="color:var(--c-mid);font-size:11px">—</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterInventory(){
+  const q=document.getElementById('invSearch').value.toLowerCase();
+  const f=document.getElementById('invFilter').value;
+  renderInventory(inventory.filter(i=>
+    (!f||i.cat===f)&&(!q||i.sku.toLowerCase().includes(q)||i.name.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q))
+  ));
+}
+
+function renderShipments(data){
+  const body=document.getElementById('shpBody');
+  document.getElementById('shpCount').textContent=data.length+' records';
+  body.innerHTML=data.map(s=>`<tr>
+    <td style="font-family:var(--font-mono);font-size:11px;color:var(--c-blue)">${s.id}</td>
+    <td style="font-size:12px">${s.origin} → ${s.dest}</td>
+    <td style="font-size:12px">${s.carrier}</td>
+    <td style="font-weight:500">${s.units}</td>
+    <td style="font-size:12px;color:${s.status==='Delayed'?'var(--c-red)':'var(--c-mid)'}">${s.eta}</td>
+    <td>${statusBadge(s.status)}</td>
+    <td style="font-family:var(--font-mono);font-size:11px;color:var(--c-teal)">${s.tag}</td>
+    <td>${s.tag!=='—'?`<button class="qr-btn" onclick="openQR('${s.tag}','shp','${s.id}')">QR</button>`:'<span style="color:var(--c-mid);font-size:11px">—</span>'}</td>
+  </tr>`).join('');
+}
+
+function filterShipments(){
+  const q=document.getElementById('shpSearch').value.toLowerCase();
+  const f=document.getElementById('shpFilter').value;
+  renderShipments(shipments.filter(s=>
+    (!f||s.status===f)&&(!q||s.id.toLowerCase().includes(q)||s.dest.toLowerCase().includes(q)||s.carrier.toLowerCase().includes(q))
+  ));
+}
+
+function renderNanoTags(){
+  const list=document.getElementById('nanoTagList');
+  list.innerHTML=userTags.map(t=>`
+    <div class="nano-tag">
+      <div class="nano-header">
+        <div>
+          <div class="nano-id">${t.id}</div>
+          <div class="nano-name">${t.name}</div>
+          <div class="nano-meta">${t.loc} · ${t.batch}</div>
+        </div>
+        <div style="text-align:right">${statusBadge(t.status)}</div>
+      </div>
+      <div style="display:flex;gap:16px;font-size:12px;color:var(--c-mid);margin:6px 0">
+        <span>🌡️ ${t.temp}</span>
+        <span>💧 ${t.hum}</span>
+        <span>📡 ${t.sensors}</span>
+        <span>🏷️ ${t.cat}</span>
+      </div>
+      <div class="nano-row">
+        <button class="qr-btn" onclick="openQR('${t.id}','tag')">View QR & Details</button>
+        <button class="create-btn" onclick="openQR('${t.id}','tag')">Track Live</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function initAnalytics(){
+  setTimeout(()=>{
+    const labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const actual=[820,940,780,1020,1150,860,920];
+    const forecast=[880,960,820,1080,1200,900,980];
+    if(!window._forecastDone){
+      window._forecastDone=true;
+      new Chart(document.getElementById('forecastChart'),{
+        type:'line',
+        data:{labels,datasets:[
+          {label:'Actual',data:actual,borderColor:'#0d9488',backgroundColor:'rgba(13,148,136,0.08)',fill:true,tension:0.4,borderWidth:2,pointRadius:3},
+          {label:'Forecast',data:forecast,borderColor:'#d97706',borderDash:[5,5],fill:false,tension:0.4,borderWidth:2,pointRadius:3}
+        ]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+      });
+      new Chart(document.getElementById('supplierChart'),{
+        type:'bar',
+        data:{labels:['Tata','Cipla','Parle','Reliance','Biocon'],datasets:[{label:'Reliability %',data:[97,94,91,88,96],backgroundColor:['#0d9488','#16a34a','#1d4ed8','#d97706','#7c3aed'],borderRadius:5}]},
+        options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:80,max:100,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+      });
+    }
+    const hb=document.getElementById('healthBars');
+    if(hb&&!hb.innerHTML){
+      const cats=[
+        {name:'Electronics',score:78,color:'var(--c-blue)'},
+        {name:'Pharma',score:91,color:'var(--c-teal)'},
+        {name:'FMCG',score:85,color:'var(--c-green)'},
+        {name:'Industrial',score:44,color:'var(--c-red)'},
+        {name:'Textiles',score:67,color:'var(--c-amber)'},
+      ];
+      hb.innerHTML=cats.map(c=>`
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+            <span style="font-weight:500">${c.name}</span>
+            <span style="font-family:var(--font-mono);color:var(--c-mid)">${c.score}/100</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${c.score}%;background:${c.color}"></div></div>
+        </div>
+      `).join('');
+    }
+    const ar=document.getElementById('aiRecommendations');
+    if(ar&&!ar.innerHTML){
+      ar.innerHTML=recs.map(r=>`
+        <div class="alert-row ${r.priority==='Critical'?'danger':r.priority==='High'?'warn':'info'}" style="margin-bottom:8px">
+          <div class="alert-icon">${r.icon}</div>
+          <div class="alert-body">
+            <div class="alert-title">${r.text}</div>
+            <div class="alert-sub">Priority: ${r.priority}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  },100);
+}
+
+function renderAlerts(){
+  const list=document.getElementById('alertsList');
+  list.innerHTML=alerts.map(a=>`
+    <div class="alert-row ${a.type}">
+      <div class="alert-icon">${a.icon}</div>
+      <div class="alert-body">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-sub">${a.sub} · ${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function getAppShareUrl(tagId, shpId){
+  // When opened via file://, location.origin becomes "null" in most browsers.
+  // In that case we fall back to plain-text QR (still scannable and readable).
+  const origin = location.origin && location.origin !== 'null' ? location.origin : '';
+  const base = origin ? `${origin}${location.pathname}` : '';
+  const qs = new URLSearchParams();
+  qs.set('tag', tagId);
+  if(shpId) qs.set('shp', shpId);
+  return base ? `${base}?${qs.toString()}` : '';
+}
+
+function buildQrPayload(tag, shp){
+  const lat = tag.lat ?? '—';
+  const lng = tag.lng ?? '—';
+  const mapsLink = (lat !== '—' && lng !== '—')
+    ? `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}`
+    : '';
+  const url = getAppShareUrl(tag.id, shp?.id);
+  // Prefer URL-only payload for maximum scanner compatibility.
+  if(url) return url;
+  // ASCII-only fallback payload when URL cannot be built.
+  return [
+    'SmartChain AI - NanoTag',
+    `Tag: ${tag.id}`,
+    `Product: ${String(tag.name || '-').replace(/[^\x20-\x7E]/g, '')}`,
+    `Category: ${String(tag.cat || '-')}`,
+    `Batch/Lot: ${String(tag.batch || '-')}`,
+    `Warehouse: ${String(tag.loc || '-')}`,
+    `Status: ${String(tag.status || '-')}`,
+    `Sensors: ${String(tag.sensors || '-')}`,
+    `Temp: ${String(tag.temp || '-').replace('°','')} | Hum: ${String(tag.hum || '-')}`,
+    `GeoTag: ${String(lat)}, ${String(lng)}`,
+    mapsLink ? `Map: ${mapsLink}` : null,
+    shp ? `Shipment: ${shp.id} | ${shp.origin} -> ${shp.dest} | ${shp.carrier} | ETA: ${shp.eta}` : null
+  ].filter(Boolean).join('\n');
+}
+
+function ensureQrLibraryLoaded(){
+  if(typeof QRCode!=='undefined') return Promise.resolve(true);
+  if(qrLibLoadPromise) return qrLibLoadPromise;
+  qrLibLoadPromise=new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js';
+    script.async=true;
+    script.onload=()=>resolve(typeof QRCode!=='undefined');
+    script.onerror=()=>resolve(false);
+    document.head.appendChild(script);
+  });
+  return qrLibLoadPromise;
+}
+
+function renderQuickChartFallback(text, box){
+  const encoded=encodeURIComponent(text);
+  // Reliable QR image endpoint (works even if JS QR libs fail).
+  box.innerHTML=`<img alt="Scannable QR code" src="https://quickchart.io/qr?text=${encoded}&size=220&ecLevel=M&margin=2" style="width:200px;height:200px;border-radius:6px;background:#fff;display:block">`;
+}
+
+async function renderRealQR(text){
+  const box=document.getElementById('qrBox');
+  if(!box) return;
+  // Render guaranteed scannable image first so user never sees a blank placeholder.
+  renderQuickChartFallback(text, box);
+  // Then try local JS rendering; if it works, replace image with canvas QR.
+  const ok=await ensureQrLibraryLoaded();
+  if(ok && typeof QRCode!=='undefined'){
+    box.innerHTML='';
+    new QRCode(box,{text,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+  }
+}
+
+let currentTagData={};
+function openQR(tagId, ctx, shpId){
+  const cityGeo={
+    'Nagpur':{lat:'21.1458',lng:'79.0882'},
+    'Mumbai':{lat:'19.0760',lng:'72.8777'},
+    'Pune':{lat:'18.5204',lng:'73.8567'},
+    'Surat':{lat:'21.1702',lng:'72.8311'},
+    'Delhi':{lat:'28.6139',lng:'77.2090'},
+    'Hyderabad':{lat:'17.3850',lng:'78.4867'},
+    'Bengaluru':{lat:'12.9716',lng:'77.5946'},
+    'Chennai':{lat:'13.0827',lng:'80.2707'},
+    'Kolkata':{lat:'22.5726',lng:'88.3639'},
+    'Bhopal':{lat:'23.2599',lng:'77.4126'},
+    'Wardha':{lat:'20.7453',lng:'78.6022'},
+    'Visakhapatnam':{lat:'17.6868',lng:'83.2185'}
+  };
+  const pickGeoFromText=(txt)=>{
+    if(!txt) return null;
+    const hit=Object.keys(cityGeo).find(c=>txt.includes(c));
+    return hit ? cityGeo[hit] : null;
+  };
+
+  let tag=userTags.find(t=>t.id===tagId);
+  const inv = ctx==='inv' ? inventory.find(i=>i.tag===tagId) : null;
+  const shp = (ctx==='shp' && (shpId || tagId))
+    ? (shpId ? shipments.find(s=>s.id===shpId) : shipments.find(s=>s.tag===tagId))
+    : null;
+
+  if(!tag){
+    // If it's not in the NanoTag registry, enrich it from inventory/shipment records.
+    const base={id:tagId,name:'Unknown',cat:'—',loc:'—',batch:'—',temp:'—',hum:'—',status:'—',sensors:'—',exp:'—',mfg:'—',lat:'—',lng:'—'};
+    if(inv){
+      const g=pickGeoFromText(inv.loc) || pickGeoFromText(inv.loc?.split(' ')?.slice(-1)?.[0]) || null;
+      tag={
+        ...base,
+        name:inv.name,
+        cat:inv.cat,
+        loc:inv.loc,
+        status:inv.status,
+        batch:'—',
+        sensors:'—',
+        ...(g||{})
+      };
+    }else if(shp){
+      const g=pickGeoFromText(shp.origin) || null;
+      tag={
+        ...base,
+        name:`Shipment Asset (${shp.id})`,
+        cat:'—',
+        loc:`In transit: ${shp.origin} -> ${shp.dest}`,
+        status:shp.status,
+        ...(g||{})
+      };
+    }else{
+      tag=base;
+    }
+  }
+  currentTagData=tag;
+  document.getElementById('modalTitle').textContent=tag.name;
+  document.getElementById('modalId').textContent=tag.id+(shp?' · '+shp.id:'');
+  const latLng=(tag.lat&&tag.lng&&tag.lat!=='—'&&tag.lng!=='—') ? `${tag.lat}, ${tag.lng}` : '—';
+  const mapUrl=(latLng!=='—') ? `https://www.google.com/maps?q=${encodeURIComponent(latLng)}` : '—';
+  const details=shp?[
+    ['Tag ID',tag.id],['Product',tag.name],['Category',tag.cat],
+    ['Shipment',shp.id],['Route',shp.origin+' → '+shp.dest],['Carrier',shp.carrier],
+    ['Units',shp.units],['Status',shp.status],['ETA',shp.eta],
+    ['Location',tag.loc],['Temperature',tag.temp],['Humidity',tag.hum],
+    ['Sensors',tag.sensors],['Batch',tag.batch],['Manufacturer',tag.mfg],['Expiry',tag.exp],
+    ['GeoTag',latLng],['Map Link', mapUrl==='—' ? '—' : `<a href="${mapUrl}" target="_blank" rel="noopener">Open Map</a>`]
+  ]:[
+    ['Tag ID',tag.id],['Product',tag.name],['Category',tag.cat],
+    ['Location',tag.loc],['Batch',tag.batch],['Temperature',tag.temp],
+    ['Humidity',tag.hum],['Status',tag.status],['Sensors',tag.sensors],
+    ['Manufacturer',tag.mfg],['Expiry',tag.exp],
+    ['GeoTag',latLng],['Map Link', mapUrl==='—' ? '—' : `<a href="${mapUrl}" target="_blank" rel="noopener">Open Map</a>`]
+  ];
+  document.getElementById('modalDetails').innerHTML=details.map(([k,v])=>`<tr><td>${k}</td><td style="font-weight:500">${v}</td></tr>`).join('');
+  const payload=buildQrPayload(tag, shp);
+  renderRealQR(payload);
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('qrModal').classList.remove('open')}
+
+function downloadQR(){
+  const box=document.getElementById('qrBox');
+  const c=box ? box.querySelector('canvas') : null;
+  const img=box ? box.querySelector('img') : null;
+  const a=document.createElement('a');
+  a.download=`NanoTag-${currentTagData.id||'QR'}.png`;
+  a.href=c ? c.toDataURL('image/png') : (img ? img.src : '');
+  a.click();
+}
+
+function openCreateTag(){
+  const nextId='NT-'+(1205+userTags.length-nanoTags.length).toString().padStart(4,'0');
+  document.getElementById('newTagId').value=nextId;
+  document.getElementById('newTagName').value='';
+  document.getElementById('newTagLoc').value='';
+  document.getElementById('newTagBatch').value='';
+  document.getElementById('createModal').classList.add('open');
+}
+function closeCreateModal(){document.getElementById('createModal').classList.remove('open')}
+
+function registerTag(){
+  const id=document.getElementById('newTagId').value;
+  const name=document.getElementById('newTagName').value||'Unnamed Asset';
+  const cat=document.getElementById('newTagCat').value;
+  const loc=document.getElementById('newTagLoc').value||'WH-1 Nagpur';
+  const batch=document.getElementById('newTagBatch').value||'LOT-'+Date.now();
+  const sensors=document.getElementById('newTagSensor').value;
+  const newTag={id,name,cat,loc,batch,temp:'24.0°C',hum:'50%',status:'Active',sensors,lat:'21.1458',lng:'79.0882',exp:'N/A',mfg:'—'};
+  userTags.push(newTag);
+  closeCreateModal();
+  renderNanoTags();
+  setTimeout(()=>openQR(id,'tag'),200);
+}
+
+document.getElementById('qrModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeModal()});
+document.getElementById('createModal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeCreateModal()});
+
+function handleQrDeepLink(){
+  const p=new URLSearchParams(location.search);
+  const tag=p.get('tag');
+  const shp=p.get('shp');
+  if(tag){
+    // Defer until DOM is stable.
+    setTimeout(()=>openQR(tag,'tag',shp||undefined),250);
+  }
+}
+
+setTimeout(()=>{
+  new Chart(document.getElementById('statusChart'),{
+    type:'doughnut',
+    data:{labels:['In Transit','Delivered','Processing','Delayed'],datasets:[{data:[42,38,12,8],backgroundColor:['#0d9488','#16a34a','#1d4ed8','#d97706'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.label+': '+ctx.raw+'%'}}}}
+  });
+  new Chart(document.getElementById('throughputChart'),{
+    type:'bar',
+    data:{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{data:[820,940,780,1020,1150,860,920],backgroundColor:'rgba(13,148,136,0.7)',borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'}},x:{grid:{display:false}}}}
+  });
+},200);
+
+loadWeather();
+renderMapScenario('baseline');
+updateOptimization();
+handleQrDeepLink();
+</script>
